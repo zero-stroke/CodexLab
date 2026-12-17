@@ -14,8 +14,24 @@ class TaskServiceTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.data_file = Path(self.directory.name) / "tasks.json"
-        fixture = Path(__file__).parent / "fixtures" / "tasks.json"
-        self.tasks = json.loads(fixture.read_text(encoding="utf-8"))
+        records = [
+            ("Write launch recap", "Summarize the product launch.", "open"),
+            ("Fix login redirect", "Check the OAuth callback.", "done"),
+            ("Plan workshop agenda", "Prepare for partner onboarding.", "open"),
+            ("Archive weekly report", "File the latest report.", "open"),
+        ]
+        self.tasks = [
+            {
+                "id": task_id,
+                "title": title,
+                "description": description,
+                "status": status,
+                "priority": "medium",
+                "created_at": "2026-03-01T12:00:00+00:00",
+                "completed_at": "2026-03-02T12:00:00+00:00" if status == "done" else None,
+            }
+            for task_id, (title, description, status) in enumerate(records, start=1)
+        ]
         self.data_file.write_text(json.dumps(self.tasks), encoding="utf-8")
         self.file_patch = patch.object(store, "DATA_FILE", self.data_file)
         self.file_patch.start()
